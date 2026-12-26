@@ -8,7 +8,7 @@ import Midnight from './Midnight';
 import Note from './Note';
 import { Cover, Dm, TimeRewind } from './Opening';
 import { Count, Fireworks, Flight, Month, Quiet, Reveal, Shoot, Title, Tunnel, Uninstall } from './Scenes';
-import { autoStep, clockLabel, notePopsUp, photosIn, START_MINUTES, stepsIn, type Memory, type RewindContent, type Slide } from './types';
+import { autoStep, CARD_STEP, clockLabel, notePopsUp, photosIn, START_MINUTES, stepsIn, type Memory, type RewindContent, type Slide } from './types';
 import Pickup from './Pickup';
 import { CAMERA_KEY } from './Snap';
 import { Lights, Stage } from './Stage';
@@ -106,7 +106,9 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
       const at = main.indexOf(s);
       if (at >= 0) left = START_MINUTES - ((START_MINUTES - 1) * at) / Math.max(1, main.length - 1);
       if (s.song !== undefined) song = s.song;
-      return { left, song };
+      const first = song;
+      if (s.kind === 'character' && s.revealSong !== undefined) song = s.revealSong;
+      return { left, song: first, revealed: song };
     });
   }, [slides]);
   const firstDay = slides.findIndex((s) => s.kind === 'day');
@@ -230,14 +232,17 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
 
   // Music. One element for every song: iOS keeps it unlocked after the
   // first tap, where a fresh element would be refused.
-  const song = track[shown].song;
+  const { song: first, revealed } = track[shown];
+  const song = !tearing && pos.step >= CARD_STEP ? revealed : first;
+  // During the silence before a reveal, have its song loaded and ready.
+  const cued = song || revealed;
   const syncMusic = useCallback(() => {
     const a = audioRef.current;
     if (!a) return;
-    if (song && a.getAttribute('src') !== song) a.src = song;
+    if (cued && a.getAttribute('src') !== cued) a.src = cued;
     if (song && musicWanted.current && !muted && !clipSound && !document.hidden) a.play().catch(() => {});
     else a.pause();
-  }, [song, muted, clipSound]);
+  }, [song, cued, muted, clipSound]);
   useEffect(() => {
     syncMusic();
     document.addEventListener('visibilitychange', syncMusic);
@@ -355,7 +360,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
       case 'uninstall':
         return <Uninstall slide={s} onNext={onNext} />;
       case 'fireworks':
-        return <Fireworks slide={s} active={active} still={reduced} onSound={setClipSound} onNext={onNext} />;
+        return <Fireworks slide={s} active={active} still={reduced} onNext={onNext} />;
       case 'shoot':
         return <Shoot slide={s} step={Math.min(step, s.photos.length - 1)} />;
       case 'tunnel':

@@ -62,7 +62,17 @@ export type Slide =
   | (Base & { kind: 'reveal'; heading: string; title: string; prompt: string; clip: string })
   /** Picking up something homemade, the way it looks in Star Resonance. */
   | (Base & { kind: 'items'; heading: string; title: string; action: string; items: { name: string; count: number }[]; caption: string })
-  | (Base & { kind: 'character'; promise: string; title: string; name: string; from: string; why: string; photos: Photo[] })
+  | (Base & {
+      kind: 'character';
+      promise: string;
+      title: string;
+      name: string;
+      from: string;
+      why: string;
+      photos: Photo[];
+      /** Like `song`, but starts as the card turns over. */
+      revealSong?: string;
+    })
   /** A month with days to open in any order. Slides with a matching `stop` follow it. */
   | (Base & {
       kind: 'month';
@@ -115,7 +125,7 @@ export function stepsIn(s: Slide): number {
     case 'items':
       return 1 + note;
     case 'character':
-      return 2 + note;
+      return CARD_STEP + note;
     case 'shoot':
       return Math.max(0, s.photos.length - 1) + note;
     case 'flight':
@@ -124,6 +134,9 @@ export function stepsIn(s: Slide): number {
       return note;
   }
 }
+
+/** The tap that turns the character card over. */
+export const CARD_STEP = 2;
 
 /** Slides that play by themselves: how long to stay on this step. */
 export function autoStep(s: Slide, step: number): number | undefined {

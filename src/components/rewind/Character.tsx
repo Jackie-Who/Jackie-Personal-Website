@@ -1,8 +1,9 @@
 import { Shot } from './Pile';
-import type { Of } from './types';
+import { CARD_STEP, type Of } from './types';
 
 /** An old promise, a face-down card, and the character on the other side. */
 export default function Character({ slide, step }: { slide: Of<'character'>; step: number }) {
+  const turned = step >= CARD_STEP;
   return (
     <div className="rw-royal" data-step={step}>
       <div className="rw-shards" aria-hidden="true" />
@@ -12,9 +13,9 @@ export default function Character({ slide, step }: { slide: Of<'character'>; ste
           <>
             <h2>{slide.title}</h2>
             <div className="rw-court">
-              <div className="rw-card" data-flipped={step > 1 || undefined}>
-                <div className="rw-card-back" aria-hidden={step > 1}><Queen /></div>
-                <div className="rw-card-front" aria-hidden={step < 2}>
+              <div className="rw-card" data-flipped={turned || undefined}>
+                <div className="rw-card-back" aria-hidden={turned}><Queen /></div>
+                <div className="rw-card-front" aria-hidden={!turned}>
                   <div className="rw-portrait">{slide.photos[0] ? <Shot photo={slide.photos[0]} /> : <Portrait name={slide.name} />}</div>
                   <div className="rw-plate">
                     <h3>{slide.name}</h3>
@@ -23,7 +24,7 @@ export default function Character({ slide, step }: { slide: Of<'character'>; ste
                 </div>
               </div>
             </div>
-            <p className="rw-why" data-on={step > 1 || undefined} aria-hidden={step < 2}>{slide.why}</p>
+            <p className="rw-why" data-on={turned || undefined} aria-hidden={!turned}>{slide.why}</p>
           </>
         )}
       </div>

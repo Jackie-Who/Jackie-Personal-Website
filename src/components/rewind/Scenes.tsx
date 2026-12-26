@@ -26,8 +26,8 @@ interface PlayerProps {
   ref: React.RefObject<HTMLVideoElement | null>;
   open: boolean;
   active: boolean;
-  /** Lets the player pause the music while the video plays. */
-  onSound: (on: boolean) => void;
+  /** Pauses the music while the video plays. Without it the video is silent and the music carries on. */
+  onSound?: (on: boolean) => void;
 }
 
 /** Mounted before it opens, so the tap that opens it may start it with sound. */
@@ -36,14 +36,14 @@ function Player({ src, ref, open, active, onSound }: PlayerProps) {
   useEffect(() => {
     if (!active) ref.current?.pause();
   }, [active, ref]);
-  useEffect(() => () => onSound(false), [onSound]);
+  useEffect(() => () => onSound?.(false), [onSound]);
   const heard = (on: boolean) => {
     setPlaying(on);
-    onSound(on);
+    onSound?.(on);
   };
   return (
     <div className="rw-screen" data-open={open || undefined}>
-      <video ref={ref} src={src} playsInline preload="auto" onPlay={() => heard(true)} onPause={() => heard(false)} onEnded={() => heard(false)} />
+      <video ref={ref} src={src} muted={!onSound} playsInline preload="auto" onPlay={() => heard(true)} onPause={() => heard(false)} onEnded={() => heard(false)} />
       {open && (
         <button type="button" className="rw-play" data-playing={playing || undefined} aria-label={playing ? 'Pause' : 'Play'} onClick={() => (ref.current?.paused ? play(ref.current) : ref.current?.pause())}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
@@ -236,7 +236,7 @@ export function Uninstall({ slide, onNext }: { slide: Of<'uninstall'>; onNext: (
 const ENOUGH = 4;
 
 /** Tap the sky to launch some, then watch the real ones. */
-export function Fireworks({ slide, active, still, onSound, onNext }: { slide: Of<'fireworks'>; active: boolean; still: boolean; onSound: (on: boolean) => void; onNext: () => void }) {
+export function Fireworks({ slide, active, still, onNext }: { slide: Of<'fireworks'>; active: boolean; still: boolean; onNext: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [open, setOpen] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -334,7 +334,8 @@ export function Fireworks({ slide, active, still, onSound, onNext }: { slide: Of
         <p className="rw-ask">{slide.heading}</p>
         <h2>{slide.title}</h2>
         {!done && <p className="rw-line">{slide.hint}</p>}
-        <Player ref={video} src={slide.clip} open={open} active={active} onSound={onSound} />
+        {/* Silent, because an iPhone can stop the music when a video with sound plays. */}
+        <Player ref={video} src={slide.clip} open={open} active={active} />
         {open ? (
           <button type="button" className="rw-btn" onClick={onNext}>Keep going</button>
         ) : (

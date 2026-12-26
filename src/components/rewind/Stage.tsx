@@ -17,12 +17,39 @@ export function Lights({ slide }: { slide: Of<'lights'> }) {
 interface Props {
   slide: Of<'stage'>;
   active: boolean;
-  /** Stops the music while the performance is on. */
+  /** Stops the music while the video is playing. */
   onSound: (on: boolean) => void;
   onNext: () => void;
 }
 
 const videoId = (link: string) => /(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/.exec(link)?.[1];
+
+interface YouTube {
+  Player: new (frame: HTMLIFrameElement, options: { events: { onStateChange: (e: { data: number }) => void } }) => unknown;
+}
+type YouTubeWindow = Window & { YT?: Partial<YouTube>; onYouTubeIframeAPIReady?: () => void };
+
+let youtube: Promise<YouTube> | undefined;
+/** YouTube's own script, the only way to hear when its video plays or stops. */
+function loadYouTube(): Promise<YouTube> {
+  youtube ??= new Promise<YouTube>((resolve, reject) => {
+    const w = window as YouTubeWindow;
+    w.onYouTubeIframeAPIReady = () => resolve(w.YT as YouTube);
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => {
+      youtube = undefined; // try again next time
+      s.remove();
+      reject(new Error('YouTube did not load'));
+    };
+    document.head.append(s);
+  });
+  return youtube;
+}
+const ENDED = 0;
+const PLAYING = 1;
+const PAUSED = 2;
+const BUFFERING = 3;
 
 /** A theatre curtain. Pull it open (or tap) for a YouTube video and photos. */
 export function Stage({ slide, active, onSound, onNext }: Props) {
@@ -31,12 +58,34 @@ export function Stage({ slide, active, onSound, onNext }: Props) {
   const from = useRef<{ x: number; dir: number } | null>(null);
   const id = videoId(slide.youtube);
 
-  useEffect(() => () => onSound(false), [onSound]);
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    if (!active || !id) return;
+    let gone = false;
+    loadYouTube()
+      .then((yt) => {
+        if (gone || !frame.current) return;
+        new yt.Player(frame.current, {
+          events: {
+            onStateChange: ({ data }) => {
+              if (gone) return;
+              if (data === PLAYING || data === BUFFERING) onSound(true);
+              else if (data === PAUSED || data === ENDED) onSound(false);
+            },
+          },
+        });
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+      onSound(false);
+    };
+  }, [active, id, onSound]);
 
   const raise = () => {
     setPull(1);
     setOpen(true);
-    onSound(true);
   };
   const end = (e: React.PointerEvent) => {
     const f = from.current;
@@ -76,7 +125,8 @@ export function Stage({ slide, active, onSound, onNext }: Props) {
         <div className="rw-tv">
           {active && id && (
             <iframe
-              src={`https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0`}
+              ref={frame}
+              src={`https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0&enablejsapi=1`}
               title={slide.title}
               allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
               allowFullScreen

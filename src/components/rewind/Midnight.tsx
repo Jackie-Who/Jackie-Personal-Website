@@ -12,14 +12,14 @@ interface Props {
 
 const TILES = 32;
 
-/** She winds the last minute herself, then: confetti and every photo. */
+/** She winds the last minute herself, then: confetti and every photo of the year. */
 export default function Midnight({ content, slide, memory, onReplay }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const dial = useRef<HTMLDivElement>(null);
   const angle = useRef<number | null>(null);
   const [wound, setWound] = useState(0); // seconds, 0 to 60
   const [done, setDone] = useState(false);
-  const wall = useMemo(() => scramble(content.slides.flatMap(photosIn), TILES), [content]);
+  const wall = useMemo(() => scramble(content.slides.filter((s) => s.kind !== 'character').flatMap(photosIn), TILES), [content]);
 
   const strike = () => {
     if (done) return;

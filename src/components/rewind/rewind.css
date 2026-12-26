@@ -487,7 +487,7 @@
 .rw-wall .rw-wall-new { grid-area: 1 / 2 / 3 / 4; aspect-ratio: auto; height: 100%; z-index: 2; scale: 1; border: 8px solid #fff; box-shadow: 0 8px 22px rgba(12, 10, 60, 0.4); }
 .rw-toast > :not(.rw-btn) { width: 100%; max-width: 430px; margin-inline: auto !important; }
 .rw .rw-toast .rw-btn { justify-self: start; margin-left: max(0px, calc(50% - 215px)); }
-.rw-toast h2 { font-size: clamp(3.4rem, 17vw, 5.2rem); color: var(--title); line-height: 0.92; }
+.rw-toast h2 { font-size: clamp(3.4rem, 17vw, 5.2rem); color: var(--title); line-height: 1.2; }
 @keyframes rw-rise { from { transform: translateY(105%); } }
 @media (min-width: 700px) { .rw-wall { grid-template-columns: repeat(7, 1fr); } }
 /* Over the photo wall the mute button needs its own backing. */
