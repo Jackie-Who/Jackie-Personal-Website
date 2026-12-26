@@ -31,7 +31,7 @@ const SPIN_MS = 4300;
 const FIRST_MINUTES = 719;
 
 /** The whole year runs backwards and stops at 12:01 on January 1. */
-export function TimeRewind({ year, still, onDone }: { year: number; still: boolean; onDone: () => void }) {
+export function TimeRewind({ slide, year, still, onDone }: { slide: Of<'rewind'>; year: number; still: boolean; onDone: () => void }) {
   const [left, setLeft] = useState(still ? FIRST_MINUTES : START_MINUTES);
   const landed = left >= FIRST_MINUTES;
 
@@ -51,9 +51,9 @@ export function TimeRewind({ year, still, onDone }: { year: number; still: boole
 
   useEffect(() => {
     if (!landed) return;
-    const id = window.setTimeout(onDone, 1300);
+    const id = window.setTimeout(onDone, slide.line ? 4200 : 1300);
     return () => window.clearTimeout(id);
-  }, [landed, onDone]);
+  }, [landed, onDone, slide.line]);
 
   const month = MONTHS[Math.max(0, Math.min(11, Math.floor((720 - left) / 60)))];
   return (
@@ -62,6 +62,7 @@ export function TimeRewind({ year, still, onDone }: { year: number; still: boole
       <div>
         <h2>{landed ? '12:01 AM' : month}</h2>
         <p className="rw-say">{landed ? `January 1st, ${year}` : year}</p>
+        {slide.line && <p className="rw-lead" data-on={landed || undefined} aria-hidden={!landed}>{slide.line}</p>}
       </div>
     </div>
   );

@@ -311,7 +311,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
       case 'cover':
         return <Cover slide={s} saved={saved} onStart={start} onMemory={memory && memoryAt > 0 ? () => start(memoryAt) : undefined} />;
       case 'rewind':
-        return <TimeRewind year={content.year} still={reduced} onDone={onNext} />;
+        return <TimeRewind slide={s} year={content.year} still={reduced} onDone={onNext} />;
       case 'dm':
         return <Dm slide={s} step={step} />;
       case 'day': {

@@ -29,8 +29,8 @@ export interface Message {
 
 export type Slide =
   | (Base & { kind: 'cover'; title: string; line: string })
-  /** The clock spins back to January. Moves on by itself. */
-  | (Base & { kind: 'rewind' })
+  /** The clock spins back to January, then `line` leads in to what follows. Moves on by itself. */
+  | (Base & { kind: 'rewind'; line?: string })
   /** A Discord conversation. */
   | (Base & { kind: 'dm'; me: string; you: string; badge: string; myAvatar: Photo; yourAvatar: Photo; emoji: Photo; messages: Message[]; outro: string })
   /** A tear-off calendar page. The default for an ordinary event. */

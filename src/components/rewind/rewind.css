@@ -300,6 +300,8 @@
 .rw-royal::before { content: ''; position: absolute; left: -60%; right: -60%; bottom: -6%; height: 44%; background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 50% 0 / 110px 110px; opacity: 0.1; transform: perspective(420px) rotateX(58deg); transform-origin: 50% 100%; -webkit-mask: linear-gradient(transparent, #000); mask: linear-gradient(transparent, #000); }
 .rw-shards { position: absolute; inset: 0; background: linear-gradient(118deg, transparent 52%, rgba(200, 120, 255, 0.16) 52% 61%, transparent 61% 68%, rgba(255, 150, 240, 0.12) 68% 71%, transparent 71%); }
 .rw-reign { position: relative; align-items: center; text-align: center; gap: 12px; }
+.rw-spin .rw-lead { margin-top: 22px; font-family: var(--hand); font-size: 1.9rem; line-height: 1.4; text-wrap: balance; opacity: 0; }
+.rw-spin .rw-lead[data-on] { opacity: 1; transition: opacity 900ms 700ms; }
 .rw-promise { font-family: var(--hand); font-size: 1.35rem; line-height: 1.4; }
 .rw-royal[data-step='0'] .rw-promise { margin: auto; font-size: 2.1rem; text-wrap: balance; animation: rw-fade 1s ease both; }
 .rw .rw-reign h2 { font: 700 clamp(1.35rem, 6.2vw, 1.8rem)/1.2 'Cinzel', serif; animation: rw-fade 700ms ease both; }
