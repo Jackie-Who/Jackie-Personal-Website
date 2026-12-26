@@ -1,0 +1,43 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import RewindManager from '@/components/admin/RewindManager';
+
+export const prerender = false;
+---
+<AdminLayout title="Rewind" active="rewind">
+  <div class="admin-header">
+    <h1>Rewind</h1>
+    <a href="/secret" class="admin-btn" target="_blank" rel="noreferrer" style="text-decoration:none">Open it</a>
+  </div>
+  <RewindManager client:load />
+</AdminLayout>
+
+<style is:global>
+  .rwm { display: grid; gap: 14px; max-width: 860px; }
+  .rwm .admin-section { margin: 0; }
+  .rwm-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 14px; }
+  .rwm-top h2 { margin: 0; }
+  .rwm-meta { font-size: 0.8rem; color: rgba(232, 236, 244, 0.6); }
+  .rwm-fields { display: grid; gap: 10px; }
+  .rwm-slot { margin-top: 16px; }
+  .rwm-files { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .rwm-file { width: 112px; font-size: 0.75rem; }
+  .rwm-file > :first-child { display: grid; place-items: center; width: 112px; height: 112px; object-fit: cover; border-radius: 6px; background: rgba(255, 255, 255, 0.06); padding: 0; overflow: hidden; text-align: center; overflow-wrap: anywhere; }
+  .rwm-file div { display: flex; justify-content: space-between; margin-top: 4px; }
+  .rwm-file button { background: none; border: 0; padding: 4px 0; min-height: 28px; font: inherit; color: #9cc8ec; cursor: pointer; }
+  .rwm-add { position: relative; display: grid; place-items: center; width: 112px; height: 112px; border: 1px dashed rgba(255, 255, 255, 0.3); border-radius: 6px; font-size: 0.82rem; text-align: center; cursor: pointer; }
+  .rwm-add:focus-within, .rwm-add[data-over] { border-color: #7ab0d8; background: rgba(122, 176, 216, 0.12); }
+  .rwm-add input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+  .rwm-save { position: sticky; bottom: 14px; display: flex; align-items: center; gap: 12px; justify-self: start; padding: 10px 14px; background: #171b2a; border: 0.5px solid rgba(255, 255, 255, 0.18); border-radius: 10px; }
+  .rwm-accounts { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0 0 16px; }
+  .rwm-accounts li { display: flex; align-items: center; gap: 12px; }
+  .rwm-accounts img { width: 40px; height: 50px; object-fit: cover; border-radius: 4px; }
+  .rwm-accounts li > :last-child { margin-left: auto; }
+  .rwm-new { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+  @media (max-width: 720px) {
+    .admin-shell:has(.rwm) { grid-template-columns: 1fr; }
+    .admin-shell:has(.rwm) .admin-main { padding: 20px 16px 48px; }
+    .rwm-new { grid-template-columns: 1fr; }
+    .rwm .admin-input, .rwm .admin-textarea { font-size: 16px; }
+  }
+</style>

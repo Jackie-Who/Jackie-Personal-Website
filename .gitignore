@@ -32,3 +32,6 @@ pnpm-debug.log*
 # local SQLite
 *.db
 *.db-journal
+
+# /secret: private text, test accounts and local uploads
+.rewind-local/

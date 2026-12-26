@@ -19,6 +19,8 @@ export default defineConfig({
   // the search index when crawled.
   site: 'https://jackiehu.dev',
   output: 'static',
+  // The dev toolbar covers the bottom controls when testing on a phone.
+  devToolbar: { enabled: false },
   adapter: vercel(),
   /**
    * Disable Astro's built-in Origin-header check for state-changing
@@ -44,7 +46,7 @@ export default defineConfig({
     // routes (`/`, `/tech`, `/creative`) are emitted to /sitemap-index.xml.
     sitemap({
       filter: (page) =>
-        !page.includes('/admin') && !page.includes('/api') && !page.includes('/login'),
+        !page.includes('/admin') && !page.includes('/api') && !page.includes('/login') && !page.includes('/secret'),
     }),
   ],
   server: {

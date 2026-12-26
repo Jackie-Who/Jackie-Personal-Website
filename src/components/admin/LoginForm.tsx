@@ -1,6 +1,16 @@
 import { useState } from 'react';
 
-export default function LoginForm() {
+interface Props {
+  /** Endpoint that checks the credentials and sets the session cookie. */
+  endpoint?: string;
+  /** Where to go once signed in. */
+  redirectTo?: string;
+}
+
+export default function LoginForm({
+  endpoint = '/api/auth/login',
+  redirectTo = '/admin',
+}: Props) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -13,7 +23,7 @@ export default function LoginForm() {
     setError(null);
     setBusy(true);
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), password }),
@@ -23,7 +33,7 @@ export default function LoginForm() {
         setError(data.error ?? `Login failed (${res.status})`);
         return;
       }
-      window.location.href = '/admin';
+      window.location.href = redirectTo;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Network error');
     } finally {
