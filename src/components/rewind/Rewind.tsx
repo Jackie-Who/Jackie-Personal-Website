@@ -61,6 +61,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
   const [memory, setMemory] = useState(initialMemory);
   const [reduced, setReduced] = useState(false);
   const [run, setRun] = useState(0);
+  const [noTouch, setNoTouch] = useState(false);
 
   const root = useRef<HTMLElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -282,10 +283,48 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
     return () => window.removeEventListener('keydown', onKey);
   }, [slide.kind, tapSlide]);
 
+  // iPhones only report touches where something listens for them, and can
+  // miss listeners that sit on Astro's boxless wrapper, where React puts
+  // its own. (rewind.css also gives that wrapper a box.) If a real click
+  // still arrives with no touch before it, show the buttons that are
+  // otherwise only for keyboards, so nothing is ever a dead end.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let touched = false;
+    const touch = () => {
+      touched = true;
+    };
+    const click = (e: MouseEvent) => {
+      if (e.isTrusted && e.detail > 0 && !touched) setNoTouch(true);
+    };
+    const types = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'];
+    for (const t of types) el.addEventListener(t, touch);
+    el.addEventListener('click', click, true);
+    return () => {
+      for (const t of types) el.removeEventListener(t, touch);
+      el.removeEventListener('click', click, true);
+    };
+  }, []);
+
+  const logOut = () => {
+    try {
+      // The next person to sign in here starts from the beginning.
+      sessionStorage.removeItem(SAVE_KEY);
+      sessionStorage.removeItem(SEEN_KEY);
+      sessionStorage.removeItem(CAMERA_KEY);
+    } catch {
+      /* storage blocked */
+    }
+  };
+
   // Taps and vertical swipes on tap slides. The other kinds handle their own.
+  // Taps go by click, which phones deliver more reliably than pointer events.
   const press = useRef<[number, number] | null>(null);
+  const dragged = useRef(false);
   const onPointerDown = (e: React.PointerEvent) => {
     press.current = null;
+    dragged.current = false;
     if (!tapSlide || !e.isPrimary || e.button !== 0) return;
     if ((e.target as Element).closest('button, a, [data-own-touch]')) return;
     press.current = [e.clientX, e.clientY];
@@ -296,13 +335,18 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
     if (!p) return;
     const dx = e.clientX - p[0];
     const dy = e.clientY - p[1];
+    dragged.current = Math.hypot(dx, dy) >= 14;
     if (Math.abs(dy) > 56 && Math.abs(dy) > Math.abs(dx)) {
       if (dy > 0) back();
       else next();
-    } else if (Math.hypot(dx, dy) < 14) {
-      if (e.clientX < window.innerWidth / 4) back();
-      else next();
     }
+  };
+  const onClick = (e: React.MouseEvent) => {
+    // With a mouse, the end of a drag is a click too.
+    if (!tapSlide || dragged.current) return;
+    if ((e.target as Element).closest('button, a, [data-own-touch]')) return;
+    if (e.clientX < window.innerWidth / 4) back();
+    else next();
   };
 
   const render = (i: number, step: number, active: boolean) => {
@@ -368,7 +412,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
       case 'count':
         return <Count slide={s} still={reduced || !(active || i === leaving?.slide)} racing={racing && i === pos.slide} />;
       case 'midnight':
-        return <Midnight content={content} slide={s} memory={memory} onReplay={replay} />;
+        return <Midnight content={content} slide={s} memory={memory} onReplay={replay} onLogOut={logOut} />;
     }
   };
 
@@ -388,10 +432,12 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
       tabIndex={-1}
       className="rw"
       data-now={now}
+      data-no-touch={noTouch || undefined}
       data-paper={now === 'day' ? 'night' : slides[shown].paper}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
       onPointerCancel={() => (press.current = null)}
+      onClick={onClick}
       onContextMenu={(e) => e.preventDefault()}
     >
       {layers.map(({ i, step, role }) => (

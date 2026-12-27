@@ -180,6 +180,7 @@ export function Flight({ slide, step }: { slide: Of<'flight'>; step: number }) {
 export function Uninstall({ slide, onNext }: { slide: Of<'uninstall'>; onNext: () => void }) {
   const [stage, setStage] = useState<'idle' | 'shaking' | 'asking' | 'gone'>('idle');
   const hold = useRef(0);
+  const touched = useRef(false);
   const cancel = () => window.clearTimeout(hold.current);
 
   useEffect(() => cancel, []);
@@ -198,11 +199,16 @@ export function Uninstall({ slide, onNext }: { slide: Of<'uninstall'>; onNext: (
           aria-label={`${slide.name}. ${slide.hint}`}
           onPointerDown={() => {
             cancel();
+            touched.current = true;
             if (stage === 'idle') hold.current = window.setTimeout(() => setStage('shaking'), 550);
           }}
           onPointerUp={cancel}
           onPointerLeave={cancel}
           onPointerCancel={cancel}
+          onClick={() => {
+            // No touch came before this, so holding can't work here.
+            if (!touched.current && stage === 'idle') setStage('shaking');
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && stage === 'idle') setStage('shaking');
           }}

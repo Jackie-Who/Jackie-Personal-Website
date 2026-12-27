@@ -8,12 +8,14 @@ interface Props {
   slide: Of<'midnight'>;
   memory: Memory | null;
   onReplay: () => void;
+  /** Runs just before signing out. */
+  onLogOut: () => void;
 }
 
 const TILES = 32;
 
 /** She winds the last minute herself, then: confetti and every photo of the year. */
-export default function Midnight({ content, slide, memory, onReplay }: Props) {
+export default function Midnight({ content, slide, memory, onReplay, onLogOut }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const dial = useRef<HTMLDivElement>(null);
   const angle = useRef<number | null>(null);
@@ -80,7 +82,10 @@ export default function Midnight({ content, slide, memory, onReplay }: Props) {
       </div>
       <div className="rw-toast">
         <h2>{slide.title}</h2>
-        <button type="button" className="rw-btn" onClick={onReplay}>Start over</button>
+        <form className="rw-end" method="post" action="/api/secret/logout" onSubmit={onLogOut}>
+          <button type="button" className="rw-btn" onClick={onReplay}>Start over</button>
+          <button type="submit" className="rw-skip">Log out</button>
+        </form>
       </div>
     </div>
   );
