@@ -74,7 +74,7 @@
 .rw :where(ol, ul) { list-style: none; }
 .rw :where(h1, h2, h3) { font-family: var(--display); font-weight: 500; line-height: 1; text-wrap: balance; }
 .rw button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
-.rw button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.rw :is(button, .rw-save):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .rw img { -webkit-user-drag: none; }
 
 /* ---------- Layers ---------- */
@@ -491,12 +491,20 @@
 .rw-wall img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; rotate: var(--tilt); scale: 1.1; animation: rw-pop 420ms cubic-bezier(0.2, 1.3, 0.4, 1) both; animation-delay: calc(var(--i) * 45ms); }
 .rw-toast { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 26px calc(env(safe-area-inset-bottom) + 40px); background: var(--backdrop); border-radius: 36px 36px 0 0; display: grid; gap: 16px; animation: rw-rise 600ms 700ms cubic-bezier(0.2, 1.1, 0.4, 1) both; }
 .rw-wall .rw-wall-new { grid-area: 1 / 2 / 3 / 4; aspect-ratio: auto; height: 100%; z-index: 2; scale: 1; border: 8px solid #fff; box-shadow: 0 8px 22px rgba(12, 10, 60, 0.4); }
+.rw .rw-save { grid-area: 1 / 2 / 3 / 4; place-self: end; z-index: 3; translate: 10px 14px; rotate: 3deg; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 14px; border-radius: 99px; background: var(--pop); color: var(--pop-ink); font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 4px 14px rgba(12, 10, 60, 0.4); animation: rw-fade 400ms 1.3s ease both; }
+.rw-save svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .rw-toast > * { width: 100%; max-width: 430px; margin-inline: auto !important; }
 .rw-end { display: flex; justify-content: space-between; align-items: center; }
 .rw .rw-end .rw-skip { align-self: center; padding: 0 4px; }
 .rw-toast h2 { font-size: clamp(3.4rem, 17vw, 5.2rem); color: var(--title); line-height: 1.2; }
 @keyframes rw-rise { from { transform: translateY(105%); } }
 @media (min-width: 700px) { .rw-wall { grid-template-columns: repeat(7, 1fr); } }
+/* Sideways, the photo runs down behind the message, so keep the button up. */
+@media (orientation: landscape) { .rw .rw-save { align-self: start; margin-top: calc(4vh + 20svh); translate: 34px 0; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .rw .rw-toast { padding-block: 16px calc(env(safe-area-inset-bottom) + 18px); gap: 8px; }
+  .rw .rw-toast h2 { font-size: 2.6rem; }
+}
 /* Over the photo wall the mute button needs its own backing. */
 .rw .rw-bar:not(:has(.rw-time)) button { color: var(--on-backdrop); background: var(--backdrop); border-radius: 50%; }
 

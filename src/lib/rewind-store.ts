@@ -276,6 +276,20 @@ export async function saveMemory(accountId: string, jpeg: Uint8Array): Promise<M
   return { src: mediaUrl(key), takenAt };
 }
 
+/** The newest photo itself, for saving to a phone. */
+export async function latestMemoryFile(accountId: string): Promise<Uint8Array<ArrayBuffer> | null> {
+  const r = await (await db()).execute({
+    sql: 'SELECT media_key FROM rewind_memories WHERE account_id = ? ORDER BY taken_at DESC LIMIT 1',
+    args: [accountId],
+  });
+  if (!r.rows[0]) return null;
+  const key = String(r.rows[0].media_key);
+  if (isLocal) return new Uint8Array(await readLocalMedia(key));
+  const res = await fetch(mediaUrl(key));
+  if (!res.ok) throw new Error(`Photo storage answered ${res.status}`);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
 export async function latestMemory(accountId: string): Promise<Memory | null> {
   const r = await (await db()).execute({
     sql: 'SELECT media_key, taken_at FROM rewind_memories WHERE account_id = ? ORDER BY taken_at DESC LIMIT 1',

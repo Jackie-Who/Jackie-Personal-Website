@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import Clock from './Clock';
 import { confetti } from './confetti';
+import SavePhoto from './SavePhoto';
 import { photosIn, type Memory, type Of, type Photo, type RewindContent } from './types';
 
 interface Props {
@@ -74,8 +75,9 @@ export default function Midnight({ content, slide, memory, onReplay, onLogOut }:
 
   return (
     <div className="rw-midnight">
-      <div className="rw-wall" aria-hidden="true">
+      <div className="rw-wall">
         {memory && <img className="rw-wall-new" src={memory.src} alt="" draggable={false} style={{ '--i': 6, '--tilt': '3deg' } as React.CSSProperties} />}
+        {memory && <SavePhoto src={memory.src} />}
         {wall.map((p, i) => (
           <img key={i} src={p.src} alt="" draggable={false} style={{ '--i': (i * 7) % 24, '--tilt': `${((i * 37) % 13) - 6}deg` } as React.CSSProperties} />
         ))}
