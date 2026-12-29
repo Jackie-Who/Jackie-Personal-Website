@@ -12,6 +12,7 @@ import { autoStep, CARD_STEP, clockLabel, notePopsUp, photosIn, START_MINUTES, s
 import Pickup from './Pickup';
 import { CAMERA_KEY } from './Snap';
 import { Lights, Stage } from './Stage';
+import TapHint from './TapHint';
 import './rewind.css';
 
 /**
@@ -113,6 +114,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
     });
   }, [slides]);
   const firstDay = slides.findIndex((s) => s.kind === 'day');
+  const firstTap = slides.findIndex((s) => TAP_KINDS.has(s.kind));
   const firstGift = slides.findIndex((s) => s.kind === 'gift');
   const memoryAt = slides.findIndex((s) => s.kind === 'day' && s.camera);
 
@@ -456,6 +458,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
         >
           {render(i, step, role === 'current' ? !tearing : role === 'under' && tearing)}
           {notePopsUp(slides[i]) && step === stepsIn(slides[i]) && <Note text={slides[i].note ?? ''} />}
+          {i === firstTap && step === stepsIn(slides[i]) && <TapHint />}
         </section>
       ))}
 

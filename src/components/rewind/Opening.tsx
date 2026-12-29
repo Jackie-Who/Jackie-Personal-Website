@@ -16,6 +16,14 @@ export function Cover({ slide, saved, onStart, onMemory }: CoverProps) {
       <div className="rw-cover-clock"><Clock minutesLeft={START_MINUTES} /></div>
       <h1>{slide.title}</h1>
       <p className="rw-line">{slide.line}</p>
+      <p className="rw-volume">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9z" />
+          <path className="rw-stroke" d="M16 9a4.5 4.5 0 010 6" />
+          <path className="rw-stroke" d="M18.5 6.5a8 8 0 010 11" />
+        </svg>
+        Best with the volume up
+      </p>
       <div className="rw-actions">
         <button type="button" className="rw-btn" onClick={() => onStart(1)}>{saved > 1 ? 'Start over' : 'Tap to start'}</button>
         {saved > 1 && <button type="button" className="rw-btn rw-btn-quiet" onClick={() => onStart(saved)}>Pick up where you were</button>}

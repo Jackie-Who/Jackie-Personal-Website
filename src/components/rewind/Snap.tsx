@@ -17,7 +17,8 @@ interface Props {
 /**
  * Opens the phone's own camera, because it has the flash and the flip
  * button, then saves the photo to the signed-in account straight away
- * (the camera already asks "Use Photo or Retake").
+ * (the camera already asks "Use Photo or Retake"). One already on the
+ * phone works too.
  */
 export default function Snap({ prompt, skip, memory, onSaved, onSkip }: Props) {
   const [draft, setDraft] = useState<{ blob: Blob; url: string } | null>(null);
@@ -56,17 +57,19 @@ export default function Snap({ prompt, skip, memory, onSaved, onSkip }: Props) {
       setDraft({ blob, url: URL.createObjectURL(blob) });
       await save(blob);
     } catch {
-      setError('That photo couldn’t be opened. Try taking it again.');
+      setError('That photo couldn’t be opened. Try another one.');
       setBusy(false);
     }
   };
 
-  const camera = (label: string, className: string) => (
+  // Without `capture`, phones offer the photo library instead.
+  const input = (label: string, className: string, capture?: 'environment') => (
     <label className={className}>
       {label}
-      <input type="file" accept="image/*" capture="environment" onClick={() => remember(true)} onChange={picked} />
+      <input type="file" accept="image/*" capture={capture} onClick={() => remember(true)} onChange={picked} />
     </label>
   );
+  const camera = (label: string, className: string) => input(label, className, 'environment');
 
   const src = draft?.url ?? memory?.src;
   return (
@@ -81,6 +84,7 @@ export default function Snap({ prompt, skip, memory, onSaved, onSkip }: Props) {
               <circle cx="32" cy="29" r="11" />
             </svg>
             {camera(prompt, 'rw-btn')}
+            {input('Upload one instead', 'rw-link')}
           </>
         )}
       </div>
@@ -92,12 +96,14 @@ export default function Snap({ prompt, skip, memory, onSaved, onSkip }: Props) {
             <span>{error}</span>
             {draft && <button type="button" onClick={() => save(draft.blob)}>Try again</button>}
             {camera('Retake', 'rw-link')}
+            {input('Upload', 'rw-link')}
             {onSkip && <button type="button" onClick={onSkip}>{skip}</button>}
           </>
         ) : src ? (
           <>
             <span>Saved</span>
             {camera('Retake', 'rw-link')}
+            {input('Upload', 'rw-link')}
           </>
         ) : (
           onSkip && <button type="button" onClick={onSkip}>{skip}</button>
@@ -127,7 +133,11 @@ async function shrink(file: File): Promise<Blob> {
     const c = document.createElement('canvas');
     c.width = Math.round(img.naturalWidth * k);
     c.height = Math.round(img.naturalHeight * k);
-    c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height);
+    const ctx = c.getContext('2d');
+    if (!ctx) throw new Error('no canvas');
+    ctx.fillStyle = '#fff'; // or see-through pictures turn black
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
     const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', 0.88));
     if (!blob) throw new Error('no blob');
     return blob;

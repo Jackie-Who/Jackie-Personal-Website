@@ -159,6 +159,14 @@
 .rw-note-taped::before { content: ''; position: absolute; top: -9px; left: 50%; width: 64px; height: 18px; margin-left: -32px; rotate: 2deg; background: rgba(255, 255, 255, 0.62); box-shadow: 0 1px 2px rgba(23, 19, 94, 0.16); }
 @keyframes rw-drop { from { transform: translateY(-110svh) rotate(-14deg); } }
 
+/* Which side to tap. Waits until the note has been read, then breathes. */
+.rw-tap { position: absolute; inset: 0; z-index: 9; display: flex; justify-content: space-between; color: #fff; pointer-events: none; animation: rw-fade 900ms 3s ease both; }
+.rw-tap p { display: flex; align-items: flex-end; gap: 8px; padding: 0 16px calc(env(safe-area-inset-bottom) + 34px); font-weight: 700; font-size: 0.98rem; line-height: 1.3; background: linear-gradient(90deg, rgba(255, 214, 226, 0.42), transparent 84px); animation: rw-breathe 3.4s 3s ease-in-out infinite; }
+.rw-tap p + p { text-align: right; background: linear-gradient(-90deg, rgba(255, 214, 226, 0.42), transparent 84px); }
+.rw-tap svg { flex: none; width: 34px; height: 34px; margin-bottom: 3px; }
+@keyframes rw-breathe { 50% { opacity: 0.4; } }
+.rw-slide:has(.rw-tap) .rw-dm-box { opacity: 0; transition: opacity 700ms 2.6s; }
+
 /* ---------- Calendar page ---------- */
 .rw-day-back { position: absolute; inset: 0; z-index: 1; background: var(--backdrop); }
 .rw-binding { position: absolute; top: calc(var(--page-t) - 26px); left: var(--page-x); right: var(--page-x); height: 34px; padding: 0 7%; background: var(--accent); border-radius: 9px 9px 0 0; display: flex; justify-content: space-between; }
@@ -231,6 +239,10 @@
 .rw-spin { align-items: center; text-align: center; padding-top: 0; }
 .rw-spin .rw-clock { width: min(78vw, 46svh, 360px); }
 .rw-spin h2 { font-size: clamp(2.6rem, 14vw, 4rem); color: var(--title); margin-bottom: 8px; }
+.rw-volume { display: flex; align-items: center; gap: 9px; font-weight: 700; }
+.rw-volume svg { width: 26px; height: 26px; fill: currentColor; }
+.rw-volume .rw-stroke { animation: rw-breathe 2s ease-in-out infinite; }
+.rw-volume .rw-stroke + .rw-stroke { animation-delay: 0.3s; }
 .rw-cover .rw-actions { flex-direction: column; align-items: flex-start; }
 
 .rw-dm { height: 100svh; max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 76px) 0 calc(env(safe-area-inset-bottom) + 8px); display: flex; flex-direction: column; font-family: 'gg sans', 'Noto Sans', system-ui, sans-serif; font-weight: 400; line-height: 1.375; }
@@ -412,8 +424,9 @@
 .rw-snap label { position: relative; display: inline-grid; place-items: center; cursor: pointer; overflow: hidden; }
 .rw-snap label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .rw-snap label:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.rw-frame .rw-link { margin-top: -10px; padding: 0 10px; font-weight: 700; }
 .rw-snap-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 18px; min-height: 44px; font-weight: 700; }
-.rw .rw-snap-foot :is(button, .rw-link) { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.rw .rw-snap :is(.rw-snap-foot button, .rw-link) { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---------- Spotlight and curtain ---------- */
 .rw-lights, .rw-stage { position: absolute; inset: 0; overflow: hidden; }
@@ -495,7 +508,7 @@
 .rw-save svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .rw-toast > * { width: 100%; max-width: 430px; margin-inline: auto !important; }
 .rw-end { display: flex; justify-content: space-between; align-items: center; }
-.rw .rw-end .rw-skip { align-self: center; padding: 0 4px; }
+.rw .rw-end .rw-skip { align-self: center; padding: 0 4px; font-size: 0.8rem; opacity: 0.85; text-decoration: none; }
 .rw-toast h2 { font-size: clamp(3.4rem, 17vw, 5.2rem); color: var(--title); line-height: 1.2; }
 @keyframes rw-rise { from { transform: translateY(105%); } }
 @media (min-width: 700px) { .rw-wall { grid-template-columns: repeat(7, 1fr); } }
@@ -504,6 +517,11 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .rw .rw-toast { padding-block: 16px calc(env(safe-area-inset-bottom) + 18px); gap: 8px; }
   .rw .rw-toast h2 { font-size: 2.6rem; }
+  .rw .rw-cover { max-width: 660px; }
+  .rw .rw-cover h1 { font-size: 4.4rem; }
+  .rw .rw-cover .rw-line { position: relative; }
+  .rw .rw-cover .rw-actions { flex-direction: row; }
+  .rw .rw-cover-clock { translate: 40% 0; }
 }
 /* Over the photo wall the mute button needs its own backing. */
 .rw .rw-bar:not(:has(.rw-time)) button { color: var(--on-backdrop); background: var(--backdrop); border-radius: 50%; }
@@ -537,6 +555,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rw *, .rw-slide[data-enter] { animation-duration: 1ms !important; animation-delay: 0s !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
+  .rw *, .rw-slide[data-enter] { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
   .rw-slide[data-enter] { animation: rw-fade 200ms ease both !important; }
 }
