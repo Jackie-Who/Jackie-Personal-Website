@@ -7,11 +7,13 @@ import Letter from './Letter';
 import Midnight from './Midnight';
 import Note from './Note';
 import { Cover, Dm, TimeRewind } from './Opening';
-import { Count, Fireworks, Flight, Month, Quiet, Reveal, Shoot, Title, Tunnel, Uninstall } from './Scenes';
+import { Count, Fireworks, Flight, Month, Quiet, Reveal, Shoot, Title, Uninstall } from './Scenes';
 import { autoStep, CARD_STEP, clockLabel, notePopsUp, photosIn, START_MINUTES, stepsIn, type Memory, type RewindContent, type Slide } from './types';
+import { meadowImages } from './Meadow';
 import Pickup from './Pickup';
 import { CAMERA_KEY } from './Snap';
-import { Lights, Stage } from './Stage';
+import { Lights, Stage, stageImages } from './Stage';
+import Tunnel, { tunnelImages } from './Tunnel';
 import TapHint from './TapHint';
 import './rewind.css';
 
@@ -225,9 +227,9 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
   // Have the next few slides' photos decoded before she gets there.
   useEffect(() => {
     for (const s of slides.slice(pos.slide + 1, pos.slide + 4)) {
-      for (const p of photosIn(s)) {
+      for (const src of [...(s.kind === 'items' ? meadowImages() : s.kind === 'stage' ? stageImages() : s.kind === 'tunnel' ? tunnelImages() : []), ...photosIn(s).map((p) => p.src)]) {
         const img = new Image();
-        img.src = p.src;
+        img.src = src;
         img.decode?.().catch(() => {});
       }
     }
@@ -385,7 +387,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
       case 'reveal':
         return <Reveal slide={s} active={active} onSound={setClipSound} onNext={onNext} />;
       case 'items':
-        return <Pickup slide={s} step={step} />;
+        return <Pickup slide={s} step={step} moving={active && !reduced} />;
       case 'character':
         return <Character slide={s} step={step} />;
       case 'month':

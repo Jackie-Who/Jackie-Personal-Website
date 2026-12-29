@@ -22,6 +22,9 @@ interface Props {
   onNext: () => void;
 }
 
+/** The painted venue and velvet, for loading a few slides early. */
+export const stageImages = () => [window.matchMedia('(min-aspect-ratio: 4/5)').matches ? 'back-wide' : 'back-tall', 'curtain', 'valance', 'crowd-far', 'crowd-near'].map((n) => `/rewind/stage/${n}.webp`);
+
 const videoId = (link: string) => /(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/.exec(link)?.[1];
 
 interface YouTube {
@@ -117,6 +120,7 @@ export function Stage({ slide, active, onSound, onNext }: Props) {
         if (!open) setPull(0);
       }}
     >
+      <div className="rw-venue" aria-hidden="true"><i /><i /></div>
       <div className="rw-pad rw-show" inert={!open}>
         <div>
           <p className="rw-ask">{slide.heading}</p>
