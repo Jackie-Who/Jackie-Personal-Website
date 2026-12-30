@@ -68,8 +68,23 @@ export type Slide =
       title: string;
       name: string;
       from: string;
+      /** Closing words, once the panels are done. Left out when empty. */
       why: string;
       photos: Photo[];
+      /** Panels to tap: a line, and what there is to say about it (a new line starts a new box). */
+      traits?: {
+        quote: string;
+        say: string;
+        photos: Photo[];
+        /** The page behind the panels. */
+        tone?: 'white' | 'black';
+        /** For each photo: its size, and its bubbles in percent of it ('in' overlaps the art, 'free' stands alone, 'dark' is a caption on black). `mark` is what a highlighter goes over. */
+        art?: { size: [number, number]; pops: { k: 'in' | 'free' | 'dark'; box: [number, number, number, number]; poly?: string }[]; fx?: 'quake'; glow?: [number, number][]; mark?: [number, number, number, number][] }[];
+      }[];
+      /** The last thing said, after the panels. */
+      more?: string;
+      /** A paper note taped to it. */
+      aside?: string;
       /** Like `song`, but starts as the card turns over. */
       revealSong?: string;
     })
@@ -135,12 +150,14 @@ export function stepsIn(s: Slide): number {
   }
 }
 
-/** The tap that turns the character card over. */
+/** The tap that opens the character's strip, where its song starts. */
 export const CARD_STEP = 2;
 
 /** Slides that play by themselves: how long to stay on this step. */
 export function autoStep(s: Slide, step: number): number | undefined {
   if (s.kind === 'flight' && step === 0) return 2600;
+  // The promise lands, there is time to read it, then the question arrives.
+  if (s.kind === 'character' && step === 0) return 2000;
   if (s.kind !== 'dm') return undefined;
   const next = s.messages[step];
   if (next) return next.from === 'me' ? 700 + next.text.length * TYPE_MS : 2400;
@@ -151,7 +168,8 @@ export function autoStep(s: Slide, step: number): number | undefined {
 export const TYPE_MS = 42;
 
 export function photosIn(s: Slide): Photo[] {
-  return 'photos' in s ? s.photos : [];
+  const own = 'photos' in s ? s.photos : [];
+  return s.kind === 'character' ? [...own, ...(s.traits ?? []).flatMap((t) => t.photos)] : own;
 }
 
 /** The clock in the corner counts from here down to one minute. */

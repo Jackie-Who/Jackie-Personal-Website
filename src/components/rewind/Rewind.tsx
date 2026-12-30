@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Character from './Character';
+import Character, { manhwaImages } from './Character';
 import Clock from './Clock';
 import Day, { type TearHandle } from './Day';
 import Gift from './Gift';
@@ -188,6 +188,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
     latest.current = { next, back, leaveSlide };
   });
   const onNext = useCallback(() => latest.current.next(), []);
+  const onPast = useCallback(() => latest.current.leaveSlide(false), []);
 
   // The page is away: once it has dropped, promote the slide beneath.
   useEffect(() => {
@@ -227,7 +228,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
   // Have the next few slides' photos decoded before she gets there.
   useEffect(() => {
     for (const s of slides.slice(pos.slide + 1, pos.slide + 4)) {
-      for (const src of [...(s.kind === 'items' ? meadowImages() : s.kind === 'stage' ? stageImages() : s.kind === 'tunnel' ? tunnelImages() : []), ...photosIn(s).map((p) => p.src)]) {
+      for (const src of [...(s.kind === 'items' ? meadowImages() : s.kind === 'stage' ? stageImages() : s.kind === 'tunnel' ? tunnelImages() : s.kind === 'character' ? manhwaImages() : []), ...photosIn(s).map((p) => p.src)]) {
         const img = new Image();
         img.src = src;
         img.decode?.().catch(() => {});
@@ -389,7 +390,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
       case 'items':
         return <Pickup slide={s} step={step} moving={active && !reduced} />;
       case 'character':
-        return <Character slide={s} step={step} />;
+        return <Character slide={s} step={step} into={slides[Math.min(i + 1, last)].paper} onPast={onPast} />;
       case 'month':
         return (
           <Month

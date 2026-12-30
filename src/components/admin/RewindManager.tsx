@@ -17,11 +17,11 @@ const KINDS: Record<string, string> = {
   fireworks: 'Fireworks', shoot: 'Photoshoot', tunnel: 'Light tunnel', count: 'Message count', midnight: 'Midnight', letter: 'Letter', lights: 'Spotlight', stage: 'Curtain',
 };
 const NAMES: Record<string, string> = {
-  line: 'Text', lines: 'Line', small: 'Small print', outro: 'After the chat', heading: 'Date text', action: 'Pickup button', early: 'If she taps the last day early', ready: 'Once the last day opens', promise: 'Opening line', why: 'Why this character', from: 'From', count: 'How many', me: 'Your name', you: 'Her name',
+  line: 'Text', lines: 'Line', small: 'Small print', outro: 'After the chat', heading: 'Date text', action: 'Pickup button', early: 'If she taps the last day early', ready: 'Once the last day opens', promise: 'Opening line', why: 'Closing words (hidden while empty)', quote: 'Quote', aside: 'Paper note at the very end', say: 'What you say about it (a new line starts a new box)', from: 'From', count: 'How many', me: 'Your name', you: 'Her name',
   value: 'Number', then: 'Changes to', savedTitle: 'Title once saved', savedStory: 'Story once saved', youtube: 'YouTube link', turn: 'Turn hint', open: 'Open hint', more: 'While it races up', signoff: 'Sign-off', paragraphs: 'Paragraph', confirm: 'Delete message',
 };
 // These steer the player, so changing them could break it.
-const FIXED = new Set(['kind', 'paper', 'date', 'wrap', 'day', 'stop', 'year']);
+const FIXED = new Set(['kind', 'paper', 'date', 'wrap', 'day', 'stop', 'year', 'tone', 'art']);
 
 const isSlot = (v: Json): v is Obj & Slot => typeof v === 'object' && v !== null && !Array.isArray(v) && 'media' in v && 'slot' in v;
 const label = (path: Path) => {
