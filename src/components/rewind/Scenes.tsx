@@ -177,7 +177,7 @@ export function Flight({ slide, step }: { slide: Of<'flight'>; step: number }) {
 }
 
 /** iPhone-style: hold the icon until it shakes, tap the ×, confirm. */
-export function Uninstall({ slide, onNext }: { slide: Of<'uninstall'>; onNext: () => void }) {
+export function Uninstall({ slide, onGone, onNext }: { slide: Of<'uninstall'>; onGone: () => void; onNext: () => void }) {
   const [stage, setStage] = useState<'idle' | 'shaking' | 'asking' | 'gone'>('idle');
   const hold = useRef(0);
   const touched = useRef(false);
@@ -230,7 +230,7 @@ export function Uninstall({ slide, onNext }: { slide: Of<'uninstall'>; onNext: (
             <p id="rw-alert-d">{slide.confirm}</p>
             <div>
               <button type="button" onClick={() => setStage('shaking')}>Cancel</button>
-              <button type="button" onClick={() => setStage('gone')}>Delete</button>
+              <button type="button" onClick={() => { setStage('gone'); onGone(); }}>Delete</button>
             </div>
           </div>
         </div>

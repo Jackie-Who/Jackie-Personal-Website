@@ -10,6 +10,7 @@ import { Cover, Dm, TimeRewind } from './Opening';
 import { Count, Fireworks, Flight, Month, Quiet, Reveal, Shoot, Title, Uninstall } from './Scenes';
 import { autoStep, CARD_STEP, clockLabel, notePopsUp, photosIn, START_MINUTES, stepsIn, type Memory, type RewindContent, type Slide } from './types';
 import { meadowImages } from './Meadow';
+import { musicPlayer, type Player } from './music';
 import Pickup from './Pickup';
 import { CAMERA_KEY } from './Snap';
 import { Lights, Stage, stageImages } from './Stage';
@@ -68,7 +69,10 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
 
   const root = useRef<HTMLElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const player = useRef<Player | null>(null);
   const musicWanted = useRef(false);
+  /** The slide that has asked for its song to fade away before it leaves. */
+  const [hushed, setHushed] = useState(-1);
   const page = useRef<TearHandle>(null);
   const slide = slides[pos.slide];
 
@@ -245,10 +249,20 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
   const syncMusic = useCallback(() => {
     const a = audioRef.current;
     if (!a) return;
-    if (cued && a.getAttribute('src') !== cued) a.src = cued;
-    if (song && musicWanted.current && !muted && !clipSound && !document.hidden) a.play().catch(() => {});
-    else a.pause();
-  }, [song, cued, muted, clipSound]);
+    player.current ??= musicPlayer(a);
+    const quiet = hushed === pos.slide;
+    player.current.set({
+      src: quiet ? '' : (song ?? ''),
+      next: quiet ? '' : (cued ?? ''),
+      on: musicWanted.current && !muted && !clipSound && !document.hidden,
+      // Someone is waiting for silence: quick. Otherwise it drifts off.
+      out: document.hidden ? 0 : muted || clipSound ? 220 : 900,
+    });
+  }, [song, cued, muted, clipSound, hushed, pos.slide]);
+  useEffect(() => () => player.current?.dispose(), []);
+  const onHush = useCallback(() => setHushed(pos.slide), [pos.slide]);
+  // Coming back to that slide brings its song back.
+  useEffect(() => setHushed(-1), [pos.slide]);
   useEffect(() => {
     syncMusic();
     document.addEventListener('visibilitychange', syncMusic);
@@ -260,9 +274,10 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
     const a = audioRef.current;
     const first = track[at].song;
     if (a && first) {
-      a.src = first;
-      if (!muted) a.play().catch(() => {});
+      player.current ??= musicPlayer(a);
+      player.current.start(first, !muted);
     }
+    setHushed(-1);
     if (at === 1) {
       setVisited([]);
       sessionStorage.removeItem(SEEN_KEY);
@@ -407,7 +422,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
       case 'flight':
         return <Flight slide={s} step={step} />;
       case 'uninstall':
-        return <Uninstall slide={s} onNext={onNext} />;
+        return <Uninstall slide={s} onGone={onHush} onNext={onNext} />;
       case 'fireworks':
         return <Fireworks slide={s} active={active} still={reduced} onNext={onNext} />;
       case 'shoot':
