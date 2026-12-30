@@ -241,12 +241,18 @@ export function Uninstall({ slide, onGone, onNext }: { slide: Of<'uninstall'>; o
 
 const ENOUGH = 4;
 
+/** How far a spark flies at each angle for the burst to open as a five-petalled blossom. */
+const blossom = (a: number) => {
+  const t = Math.abs((((a / (Math.PI * 2)) * 5) % 1) * 2 - 1); // 0 at the tip of a petal, 1 between two
+  return 0.4 + 0.6 * Math.cos((t * Math.PI) / 2) ** 0.55 - 0.17 * Math.max(0, 1 - t / 0.2);
+};
+
 /** Tap the sky to launch some, then watch the real ones. */
 export function Fireworks({ slide, active, still, onNext }: { slide: Of<'fireworks'>; active: boolean; still: boolean; onNext: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [open, setOpen] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const launch = useRef<(x: number, y: number) => void>(() => {});
+  const launch = useRef<(x: number, y: number, bloom?: boolean) => void>(() => {});
   const [shots, setShots] = useState(0);
 
   useEffect(() => {
@@ -267,12 +273,18 @@ export function Fireworks({ slide, active, still, onNext }: { slide: Of<'firewor
     window.addEventListener('resize', size);
 
     const colors = partyColors(c);
-    let rockets: { x: number; y: number; to: number; color: string }[] = [];
-    let sparks: { x: number; y: number; vx: number; vy: number; life: number; color: string }[] = [];
-    launch.current = (x, y) => rockets.push({ x, y: h, to: y, color: colors[Math.floor(Math.random() * colors.length)] });
+    let rockets: { x: number; y: number; to: number; color: string; bloom?: boolean }[] = [];
+    let sparks: { x: number; y: number; vx: number; vy: number; life: number; color: string; slow?: boolean }[] = [];
+    launch.current = (x, y, bloom) =>
+      rockets.push(
+        bloom
+          ? { x: Math.min(w * 0.62, Math.max(w * 0.38, x)), y: h, to: Math.min(h * 0.55, Math.max(h * 0.34, y)), color: '#c8386e', bloom }
+          : { x, y: h, to: y, color: colors[Math.floor(Math.random() * colors.length)] },
+      );
     const first = window.setTimeout(() => launch.current(w * 0.5, h * 0.42), 700);
 
     let raf = 0;
+    let idle = 0;
     let prev = performance.now();
     const tick = (now: number) => {
       const k = Math.min(40, now - prev) / 16.7;
@@ -281,12 +293,31 @@ export function Fireworks({ slide, active, still, onNext }: { slide: Of<'firewor
       ctx.globalCompositeOperation = 'destination-out';
       ctx.fillStyle = `rgba(0, 0, 0, ${1 - 0.84 ** k})`;
       ctx.fillRect(0, 0, w, h);
+      // Fading never quite reaches zero, so wipe what is left once the sky is empty.
+      idle = rockets.length || sparks.length ? 0 : idle + k;
+      if (idle > 30) ctx.clearRect(0, 0, w, h);
       ctx.globalCompositeOperation = 'lighter';
       rockets = rockets.filter((r) => {
+        const was = r.y;
         r.y -= Math.max(5, (r.y - r.to) * 0.075) * k;
         ctx.fillStyle = r.color;
-        ctx.fillRect(r.x - 1.5, r.y, 3, 12);
+        ctx.fillRect(r.x - 1.5, r.y, 3, was - r.y + 12);
         if (r.y > r.to) return true;
+        if (r.bloom) {
+          const size = Math.min(w, 460) / 82;
+          const dots = still ? 90 : 190;
+          for (let i = 0; i < dots; i += 1) {
+            const a = (i / dots) * Math.PI * 2;
+            // The rim of each petal, then a paler one inside it.
+            const v = size * blossom(a) * (i % 3 ? 1 : 0.62);
+            sparks.push({ x: r.x, y: r.y, vx: Math.sin(a + Math.PI / 5) * v, vy: -Math.cos(a + Math.PI / 5) * v, life: 1, color: i % 3 ? r.color : '#9c5672', slow: true });
+          }
+          for (let i = 0; i < 16; i += 1) {
+            const a = (i / 16) * Math.PI * 2;
+            sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * size * 0.17, vy: Math.sin(a) * size * 0.17, life: 1, color: '#b98a2c', slow: true });
+          }
+          return false;
+        }
         const n = still ? 24 : 76;
         const power = 2.6 + Math.random() * 2;
         for (let i = 0; i < n; i += 1) {
@@ -298,10 +329,10 @@ export function Fireworks({ slide, active, still, onNext }: { slide: Of<'firewor
       });
       sparks = sparks.filter((s) => {
         s.vx *= 0.975 ** k;
-        s.vy = s.vy * 0.975 ** k + 0.045 * k;
+        s.vy = s.vy * 0.975 ** k + (s.slow ? 0.012 : 0.045) * k;
         s.x += s.vx * k;
         s.y += s.vy * k;
-        s.life -= 0.0125 * k;
+        s.life -= (s.slow ? 0.0075 : 0.0125) * k;
         if (s.life <= 0) return false;
         ctx.globalAlpha = s.life;
         ctx.fillStyle = s.color;
@@ -328,7 +359,7 @@ export function Fireworks({ slide, active, still, onNext }: { slide: Of<'firewor
       onPointerDown={(e) => {
         if (open || !e.isPrimary || (e.target as Element).closest('button')) return;
         const b = e.currentTarget.getBoundingClientRect();
-        launch.current(e.clientX - b.left, e.clientY - b.top);
+        launch.current(e.clientX - b.left, e.clientY - b.top, shots === ENOUGH - 1);
         setShots((n) => n + 1);
       }}
     >
@@ -365,8 +396,9 @@ export function Fireworks({ slide, active, still, onNext }: { slide: Of<'firewor
 
 const SHOOT_TILTS = [-5, 4, -2, 7, -7, 3, -4, 6];
 
-/** Every tap fires the flash and drops another print. */
+/** Every tap fires the flash and drops another print. The last one startles the bats. */
 export function Shoot({ slide, step }: { slide: Of<'shoot'>; step: number }) {
+  const done = step >= slide.photos.length - 1;
   return (
     <div className="rw-pad rw-shoot">
       <p className="rw-ask">{slide.heading}</p>
@@ -378,7 +410,16 @@ export function Shoot({ slide, step }: { slide: Of<'shoot'>; step: number }) {
           ))}
         </div>
       </div>
-      <p className="rw-line">{step < slide.photos.length - 1 ? slide.hint : ' '}</p>
+      <p className="rw-line">{done ? 'That’s all of them! Tap to keep going' : slide.hint}</p>
+      {done && (
+        <div className="rw-bats" aria-hidden="true">
+          {Array.from({ length: 6 }, (_, i) => (
+            <span key={i} style={{ '--i': i } as React.CSSProperties}>
+              <svg viewBox="0 0 100 46"><path d="M50 14l4-8 3 7c9 1 17-2 22-10 5 7 13 12 21 13-8 3-12 8-13 15-6-4-13-3-17 2-4-3-9-3-12 1l-8 12-8-12c-3-4-8-4-12-1-4-5-11-6-17-2-1-7-5-12-13-15 8-1 16-6 21-13 5 8 13 11 22 10l3-7z" /></svg>
+            </span>
+          ))}
+        </div>
+      )}
       <div key={step} className="rw-flash" aria-hidden="true" />
     </div>
   );

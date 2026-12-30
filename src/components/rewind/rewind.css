@@ -82,7 +82,7 @@
 /* Day slides stay out of their own stacking context, so the slide
    beneath can sit between the binding (1) and the loose page (3). */
 .rw-slide:not([data-kind='day']) { isolation: isolate; }
-.rw-slide[data-role='under'] { z-index: 2; clip-path: inset(var(--page-t) var(--page-x) var(--page-b) var(--page-x)); }
+.rw-slide[data-role='under'] { z-index: 2; clip-path: inset(var(--page-t) var(--page-x) var(--page-b) var(--page-x) round 0 0 var(--corner) var(--corner)); }
 .rw-slide[data-revealed] { clip-path: inset(0); transition: clip-path 420ms 140ms cubic-bezier(0.6, 0, 0.2, 1); }
 .rw-slide[data-enter='next'] { animation: rw-wipe 600ms cubic-bezier(0.65, 0, 0.2, 1) both; }
 .rw-slide[data-enter='next'][data-from='rewind'] { animation-name: rw-wipe-mid; }
@@ -207,6 +207,7 @@
 .rw-tag strong { font: 500 1.75rem/1.1 var(--display); }
 .rw-gift[data-open] .rw-tag { transform: translate(-130%, 70px) rotate(-40deg); opacity: 0; }
 .rw-gift-foot { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(100dvh - 100svh + env(safe-area-inset-bottom) + 22px); min-height: 52px; display: grid; place-items: center; font-weight: 700; }
+.rw-loose { position: absolute; z-index: 6; top: 70px; width: 22px; height: 27px; pointer-events: none; background: linear-gradient(#ffd9e3, #ee8fab); clip-path: path('M11 27C0 18 0 5 7 0L11 4 15 0C22 5 22 18 11 27z'); }
 .rw-scrap { position: absolute; z-index: 5; pointer-events: none; clip-path: polygon(8% 12%, 52% 0, 96% 22%, 84% 78%, 44% 100%, 0 68%); }
 .rw-confetti { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; }
 
@@ -233,7 +234,7 @@
 .rw-number { white-space: nowrap; }
 .rw-count { transition: transform 1s cubic-bezier(0.7, 0, 1, 0.6); }
 .rw-count[data-off] { transform: scale(1.12); }
-.rw-tiny { font-size: 0.72rem; margin-top: -12px; }
+.rw-tiny { font-size: 0.85rem; margin-top: -12px; }
 
 /* ---------- Opening ---------- */
 .rw-spin { align-items: center; text-align: center; padding-top: 0; }
@@ -498,10 +499,10 @@
 .rw .rw-dots { position: relative; justify-self: end; display: flex; align-items: center; justify-content: center; gap: 11px; width: 136px; height: 82px; margin-right: 10px; border: 3px solid var(--ink); border-radius: 50%; background: #a51fd0; cursor: pointer; }
 .rw-dots::before { content: ''; position: absolute; right: 18px; bottom: -19px; width: 26px; height: 27px; background: var(--ink); clip-path: polygon(0 12%, 78% 0, 100% 100%); }
 .rw-dots::after { content: ''; position: absolute; right: 23px; bottom: -11px; width: 17px; height: 19px; background: #a51fd0; clip-path: polygon(0 12%, 78% 0, 100% 100%); }
-.rw-dots i { width: 13px; height: 13px; border-radius: 50%; background: #fff; animation: rw-dot 1.3s ease-in-out infinite; }
+.rw-dots i { width: 13px; height: 13px; border-radius: 50%; background: #fff; animation: rw-hop 1.3s ease-in-out infinite; }
 .rw-dots i:nth-child(2) { animation-delay: 160ms; }
 .rw-dots i:nth-child(3) { animation-delay: 320ms; }
-@keyframes rw-dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-8px); } }
+@keyframes rw-hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-8px); } }
 .rw-dots span { position: absolute; right: calc(100% + 12px); top: 50%; translate: 0 -50%; color: var(--ink); font: 700 1.15rem/1 'Comic Neue', sans-serif; }
 .rw-leaf:not([data-tone='white']) .rw-dots span { color: #fff; }
 .rw-leaf:not([data-tone='white']) .rw-dots { border-color: #fff; }
@@ -587,6 +588,8 @@
 
 /* ---------- Fireworks, photoshoot, light tunnel ---------- */
 .rw-sky, .rw-tunnel { position: absolute; inset: 0; background: var(--deep); }
+/* Deeper than the paper colours: light adds up, and those burn out to white. */
+.rw .rw-sky { --party: #e0406f #d98a1e #3f9e6a #4f7fe0 #9a4fd8; }
 .rw-sky canvas, .rw-tunnel canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .rw-sky .rw-pad, .rw-tunnel .rw-pad { position: relative; gap: 10px; }
 /* The still picture stays if the moving one cannot run. */
@@ -603,6 +606,18 @@
 .rw-shoot .rw-media { flex: 1; }
 .rw-shoot .rw-line { min-height: 1.5em; }
 .rw-shoot .rw-print { animation: rw-land 420ms 90ms cubic-bezier(0.2, 1.1, 0.4, 1) both; }
+.rw-bats { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.rw-bats span { position: absolute; bottom: -60px; left: calc(6% + var(--i) * 15%); width: calc(44px + mod(var(--i) * 17, 34) * 1px); opacity: 0; animation: rw-bat calc(1.5s + mod(var(--i) * 3, 4) * 0.18s) calc(420ms + mod(var(--i) * 5, 6) * 110ms) cubic-bezier(0.35, 0.1, 0.6, 1) both; }
+.rw-bats span:nth-child(even) { --way: -1; }
+.rw-bats svg { display: block; width: 100%; fill: #3d2347; animation: rw-flap 170ms ease-in-out infinite alternate; }
+@keyframes rw-bat {
+  0% { opacity: 1; transform: none; }
+  35% { transform: translate(calc(var(--way, 1) * 46px), -36svh) rotate(calc(var(--way, 1) * 12deg)); }
+  70% { transform: translate(calc(var(--way, 1) * -22px), -78svh) rotate(calc(var(--way, 1) * -10deg)); }
+  100% { opacity: 1; transform: translate(calc(var(--way, 1) * 60px), -122svh) scale(0.7); }
+}
+@keyframes rw-flap { to { transform: scaleY(0.5) translateY(-20%); } }
+@media (prefers-reduced-motion: reduce) { .rw-bats { display: none; } }
 @keyframes rw-land { from { transform: scale(1.5) translateY(-30%); opacity: 0; } }
 .rw-flash { position: absolute; inset: 0; z-index: 6; background: #fff; pointer-events: none; opacity: 0; animation: rw-flash 520ms ease-out both; }
 @keyframes rw-flash { from { opacity: 0.95; } }
@@ -713,6 +728,8 @@
 .rw .rw-end .rw-skip { align-self: center; padding: 0 4px; font-size: 0.8rem; opacity: 0.85; text-decoration: none; }
 .rw-toast h2 { font-size: clamp(3.4rem, 17vw, 5.2rem); color: var(--title); line-height: 1.2; }
 @keyframes rw-rise { from { transform: translateY(105%); } }
+/* Tall screens have room to bring the whole print down into view. */
+@media (orientation: portrait) and (min-height: 700px) { .rw-wall .rw-wall-new, .rw .rw-save { grid-row: 2 / 4; } }
 @media (min-width: 700px) { .rw-wall { grid-template-columns: repeat(7, 1fr); } }
 /* Sideways, the photo runs down behind the message, so keep the button up. */
 @media (orientation: landscape) { .rw .rw-save { align-self: start; margin-top: calc(4vh + 20svh); translate: 34px 0; } }

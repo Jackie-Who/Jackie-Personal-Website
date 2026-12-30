@@ -40,7 +40,8 @@ export function musicPlayer(a: HTMLAudioElement): Player {
   };
 
   const load = (src: string) => {
-    if (src && a.getAttribute('src') !== src) a.src = src;
+    // A song that failed to load is fetched again.
+    if (src && (a.getAttribute('src') !== src || a.error)) a.src = src;
   };
   const play = (ms: number) => {
     if (a.paused && fades) a.volume = 0;
@@ -48,11 +49,11 @@ export function musicPlayer(a: HTMLAudioElement): Player {
     ramp(1, ms);
   };
 
-  return {
+  const player: Player = {
     set({ src, next = '', on, out = 900 }) {
       const cue = src || next;
       const swap = cue !== '' && a.getAttribute('src') !== cue;
-      if (a.paused) {
+      if (a.paused || a.error) {
         window.clearInterval(timer);
         load(cue);
         if (on && src) play(1400);
@@ -72,8 +73,11 @@ export function musicPlayer(a: HTMLAudioElement): Player {
       });
     },
     start(src, on) {
+      // Already going, as after "Start over": carry on, or fade across.
+      if (!a.paused && !a.error) return player.set({ src, on });
       window.clearInterval(timer);
-      a.src = src;
+      load(src);
+      a.currentTime = 0;
       if (fades) a.volume = 1;
       if (on) a.play().catch(() => {});
     },
@@ -81,4 +85,5 @@ export function musicPlayer(a: HTMLAudioElement): Player {
       window.clearInterval(timer);
     },
   };
+  return player;
 }

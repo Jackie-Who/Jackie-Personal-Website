@@ -133,6 +133,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
       // The page was reloaded while the camera was open: go straight back.
       if (sessionStorage.getItem(CAMERA_KEY) && memoryAt > 0) {
         sessionStorage.removeItem(CAMERA_KEY);
+        musicWanted.current = true;
         setPos({ slide: memoryAt, step: 0 });
       }
     } catch {
@@ -146,6 +147,7 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
         setLeaving(wipe ? { ...pos, back: next.slide < pos.slide && slides[next.slide].kind !== 'month' } : null);
         try {
           sessionStorage.setItem(SAVE_KEY, String(next.slide));
+          sessionStorage.removeItem(CAMERA_KEY); // the camera was cancelled
         } catch {
           /* storage blocked */
         }
@@ -278,6 +280,8 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
       player.current.start(first, !muted);
     }
     setHushed(-1);
+    // Ready before the slides that first use them.
+    for (const f of ['400 1em "Bad Script"', '700 1em Cinzel', '700 1em "Comic Neue"', '600 1em "Source Sans 3"']) document.fonts?.load(f).catch(() => {});
     if (at === 1) {
       setVisited([]);
       sessionStorage.removeItem(SEEN_KEY);
@@ -350,6 +354,9 @@ export default function Rewind({ content, memory: initialMemory }: Props) {
     press.current = [e.clientX, e.clientY];
   };
   const onPointerUp = (e: React.PointerEvent) => {
+    // The song was refused or failed to load: a touch is allowed to start it.
+    const a = audioRef.current;
+    if (musicWanted.current && a && (a.paused || a.error)) syncMusic();
     const p = press.current;
     press.current = null;
     if (!p) return;

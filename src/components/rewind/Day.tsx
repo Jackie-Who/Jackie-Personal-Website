@@ -1,6 +1,7 @@
 import { useImperativeHandle, useRef, useState } from 'react';
 import Note from './Note';
 import Pile from './Pile';
+import { petals } from './petals';
 import Snap from './Snap';
 import { dayOf, monthOf, weekdayOf, type Memory, type Of, type Paper } from './types';
 
@@ -50,6 +51,9 @@ export default function Day({ slide, stub, hint, memory, onSaved, ref, onTear }:
     const side = dx < 0 ? -1 : 1;
     el.style.transition = 'transform 640ms cubic-bezier(0.5, 0, 0.9, 0.6)';
     el.style.transform = `translate(${dx * 0.7 + side * 90}px, ${window.innerHeight * 1.15}px) rotate(${side * 34}deg)`;
+    // Once only, for the last page of the year.
+    const player = camera && el.closest<HTMLElement>('.rw');
+    if (player) petals(player);
     onTear();
   };
   useImperativeHandle(ref, () => ({ tear: () => (locked ? wiggle() : rip(1)) }));
