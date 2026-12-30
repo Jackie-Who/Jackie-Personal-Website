@@ -23,6 +23,11 @@ const NAMES: Record<string, string> = {
 // These steer the player, so changing them could break it.
 const FIXED = new Set(['kind', 'paper', 'date', 'wrap', 'day', 'stop', 'year', 'tone', 'art']);
 
+// Each line of these becomes its own box, so they always need room for more.
+const LINES = new Set(['say']);
+/** Goes by the saved text, not what is being typed: a box must not turn into a one-line field halfway through. */
+const roomy = (f: Field) => LINES.has(String(f.path.at(-1))) || (typeof f.value === 'string' && (f.value.length > 60 || f.value.includes('\n')));
+
 const isSlot = (v: Json): v is Obj & Slot => typeof v === 'object' && v !== null && !Array.isArray(v) && 'media' in v && 'slot' in v;
 const label = (path: Path) => {
   const words = path.filter((k) => typeof k === 'string');
@@ -130,8 +135,8 @@ export default function RewindManager() {
                     {f.name}
                     {typeof f.value === 'number' ? (
                       <input className="admin-input" type="number" min={0} value={value} onChange={(e) => e.target.value !== '' && set(Number(e.target.value))} />
-                    ) : String(value).length > 60 ? (
-                      <textarea className="admin-textarea" rows={3} value={value} onChange={(e) => set(e.target.value)} />
+                    ) : roomy(f) ? (
+                      <textarea className="admin-textarea" rows={Math.max(3, String(value).split('\n').length + 1)} value={value} onChange={(e) => set(e.target.value)} />
                     ) : (
                       <input className="admin-input" value={value} onChange={(e) => set(e.target.value)} />
                     )}
